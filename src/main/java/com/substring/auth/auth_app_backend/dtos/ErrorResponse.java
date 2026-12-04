@@ -5,10 +5,10 @@ import java.time.LocalDateTime;
 
 public record ErrorResponse(String message,
                             int status,
-                            String error, Instant timestamp) {
+                            String error,String path, Instant timestamp) {
 
 
-    public ErrorResponse(String message, int status, String error) {
-        this(message, status, error, Instant.now());
+    public ErrorResponse(String message, int status, String error,String path) {
+        this(message, status, error,path,Instant.now());
     }
 }

@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException ex, HttpServletRequest request)
     {
-        ErrorResponse internalServerError=new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(),"Resource Not found");
+        ErrorResponse internalServerError=new ErrorResponse(ex.getMessage(), HttpStatus.NOT_FOUND.value(),"Resource Not found", request.getServletPath());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(internalServerError);
     }
 
