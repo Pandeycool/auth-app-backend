@@ -62,7 +62,7 @@ public class JwtService {
                           "roles",roles,
                           "typ", "access"
                    ))
-       . signWith(key, io.jsonwebtoken.SignatureAlgorithm.HS512)
+                   .signWith(key)
            .compact();
    }
 
