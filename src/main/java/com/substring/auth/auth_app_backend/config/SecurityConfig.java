@@ -48,9 +48,9 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(sm->sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorizereHttpRequests->authorizereHttpRequests
-                .requestMatchers("/api/v1/auth/register","/error")
-                .permitAll()
-                .requestMatchers("/api/v1/auth/login")
+                .requestMatchers("/api/v1/auth/**","/error")
+//                .permitAll()
+//                .requestMatchers("/api/v1/auth/login")
                 .permitAll()
                 .anyRequest()
                 .authenticated())
