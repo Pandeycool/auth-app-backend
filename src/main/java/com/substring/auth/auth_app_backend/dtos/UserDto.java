@@ -1,5 +1,6 @@
 package com.substring.auth.auth_app_backend.dtos;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.substring.auth.auth_app_backend.entities.Provider;
 import com.substring.auth.auth_app_backend.entities.Role;
 import jakarta.persistence.*;
@@ -25,6 +26,7 @@ public class UserDto {
     private String email;
 
     private String  name;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String image;
     private boolean enable=true;
