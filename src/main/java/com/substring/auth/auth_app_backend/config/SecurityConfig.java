@@ -30,6 +30,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final AuthenticationSuccessHandler successHandler;
 
     @Bean
     public SecurityFilterChain  securityFilterChain(HttpSecurity http)
@@ -48,12 +49,18 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(sm->sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorizereHttpRequests->authorizereHttpRequests
-                .requestMatchers("/api/v1/auth/**","/error")
+                .requestMatchers("/api/v1/auth/**","/error","/oauth2/**", "/login/oauth2/**")
 //                .permitAll()
 //                .requestMatchers("/api/v1/auth/login")
                 .permitAll()
                 .anyRequest()
                 .authenticated())
+                .oauth2Login(oauth2 -> oauth2
+                        .successHandler(successHandler)
+                        .failureHandler((request, response, exception) -> {
+                            response.setStatus(401);
+                            response.getWriter().write("OAuth2 Login Failed: " + exception.getMessage());
+                        }))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
