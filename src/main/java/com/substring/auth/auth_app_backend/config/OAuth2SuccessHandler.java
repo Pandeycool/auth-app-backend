@@ -2,8 +2,10 @@ package com.substring.auth.auth_app_backend.config;
 
 import com.substring.auth.auth_app_backend.entities.Provider;
 import com.substring.auth.auth_app_backend.entities.RefreshToken;
+import com.substring.auth.auth_app_backend.entities.Role;
 import com.substring.auth.auth_app_backend.entities.User;
 import com.substring.auth.auth_app_backend.repositories.RefreshTokenRepository;
+import com.substring.auth.auth_app_backend.repositories.RoleRepository;
 import com.substring.auth.auth_app_backend.repositories.UserRepository;
 import com.substring.auth.auth_app_backend.services.Impl.CookieService;
 import com.substring.auth.auth_app_backend.services.Impl.JwtService;
@@ -30,6 +32,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
     private final CookieService cookieService;
+    private final RoleRepository roleRepository;
 
     @Value("${app.auth.frontend.success-redirect:http://localhost:5173/oauth/success}")
     private String frontEndSuccessUrl;
@@ -80,6 +83,10 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
                     .enable(true)
                     .provider(finalProvider)
                     .build();
+            Role defaultRole = roleRepository.findByName("ROLE_USER")
+                    .orElseThrow(() -> new RuntimeException("Default role ROLE_USER not found"));
+            newUser.getRoles().add(defaultRole);
+
             return userRepository.save(newUser);
         });
 
