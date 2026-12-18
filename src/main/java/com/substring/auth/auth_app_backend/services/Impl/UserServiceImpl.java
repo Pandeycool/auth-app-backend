@@ -5,6 +5,7 @@ import com.substring.auth.auth_app_backend.entities.Provider;
 import com.substring.auth.auth_app_backend.entities.Role;
 import com.substring.auth.auth_app_backend.entities.User;
 import com.substring.auth.auth_app_backend.exceptions.ResourceNotFoundException;
+import com.substring.auth.auth_app_backend.repositories.RefreshTokenRepository;
 import com.substring.auth.auth_app_backend.repositories.RoleRepository;
 import com.substring.auth.auth_app_backend.repositories.UserRepository;
 import com.substring.auth.auth_app_backend.services.UserService;
@@ -24,6 +25,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
     private final RoleRepository roleRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Override
     @Transactional
@@ -66,10 +68,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void deleteUser(String userId) {
 
         UUID uuid=parseUUID(userId);
         User user=userRepository.findById(uuid).orElseThrow(()->new ResourceNotFoundException("User not found with id"+uuid));
+        refreshTokenRepository.deleteByUser(user);
         userRepository.deleteById(uuid);
 
     }

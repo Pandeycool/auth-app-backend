@@ -6,6 +6,8 @@ import com.substring.auth.auth_app_backend.entities.User;
 import com.substring.auth.auth_app_backend.repositories.RoleRepository;
 import com.substring.auth.auth_app_backend.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -103,22 +105,27 @@ public class SecurityConfig {
     }
 
 
+
+
     @Bean
     public CommandLineRunner seedRolesAndAdmin(
             RoleRepository roleRepository,
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            @Value("${app.admin.email:}") String adminEmail,
+            @Value("${app.admin.password:}") String adminPassword) {
         return args -> {
             Role userRole = roleRepository.findByName("ROLE_USER")
                     .orElseGet(() -> roleRepository.save(Role.builder().name("ROLE_USER").build()));
             Role adminRole = roleRepository.findByName("ROLE_ADMIN")
                     .orElseGet(() -> roleRepository.save(Role.builder().name("ROLE_ADMIN").build()));
 
-            if (userRepository.findByEmail("admin@authapp.com").isEmpty()) {
+            if (!adminEmail.isBlank() && !adminPassword.isBlank()
+                    && userRepository.findByEmail(adminEmail).isEmpty()) {
                 User admin = User.builder()
-                        .email("admin@authapp.com")
+                        .email(adminEmail)
                         .name("Super Admin")
-                        .password(passwordEncoder.encode("Admin@123"))
+                        .password(passwordEncoder.encode(adminPassword))
                         .enable(true)
                         .provider(Provider.LOCAL)
                         .roles(Set.of(userRole, adminRole))
@@ -127,6 +134,30 @@ public class SecurityConfig {
             }
         };
     }
+
+//    public CommandLineRunner seedRolesAndAdmin(
+//            RoleRepository roleRepository,
+//            UserRepository userRepository,
+//            PasswordEncoder passwordEncoder) {
+//        return args -> {
+//            Role userRole = roleRepository.findByName("ROLE_USER")
+//                    .orElseGet(() -> roleRepository.save(Role.builder().name("ROLE_USER").build()));
+//            Role adminRole = roleRepository.findByName("ROLE_ADMIN")
+//                    .orElseGet(() -> roleRepository.save(Role.builder().name("ROLE_ADMIN").build()));
+//
+//            if (userRepository.findByEmail("admin@authapp.com").isEmpty()) {
+//                User admin = User.builder()
+//                        .email("admin@authapp.com")
+//                        .name("Super Admin")
+//                        .password(passwordEncoder.encode("Admin@123"))
+//                        .enable(true)
+//                        .provider(Provider.LOCAL)
+//                        .roles(Set.of(userRole, adminRole))
+//                        .build();
+//                userRepository.save(admin);
+//            }
+//        };
+//    }
 
 //    @Bean
 //    public UserDetailsService users()
