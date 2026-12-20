@@ -29,7 +29,8 @@ public class UserDto {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String image;
-    private boolean enable=true;
+    @Builder.Default
+    private Boolean enable=true;
     private Instant createdAt=Instant.now();
     private Instant updatedAt=Instant.now();
 

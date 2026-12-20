@@ -14,6 +14,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.substring.auth.auth_app_backend.helpers.UserHelper.parseUUID;
@@ -38,12 +40,17 @@ public class UserServiceImpl implements UserService {
        {
            throw new IllegalArgumentException("User with emaila lready exist");
        }
-
+        if (userDto.getEnable() == null) {
+            userDto.setEnable(true);
+        }
        User user=modelMapper.map(userDto,User.class);
        user.setProvider(userDto.getProvider()!=null?userDto.getProvider(): Provider.LOCAL);
         Role defaultRole = roleRepository.findByName("ROLE_USER")
                 .orElseThrow(() -> new RuntimeException("Default role ROLE_USER not found"));
-        user.getRoles().add(defaultRole);
+//        Set<Role> roles= new HashSet<>();
+//        roles.add(defaultRole);
+//        user.setRoles(roles);
+        user.setRoles(new HashSet<>(Set.of(defaultRole)));
        User savedUser=userRepository.save(user);
 
        return modelMapper.map(savedUser,UserDto.class);
