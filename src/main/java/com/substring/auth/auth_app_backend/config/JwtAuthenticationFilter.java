@@ -56,7 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
              UUID userUuid= UserHelper.parseUUID(userId);
 
              userRepository.findById(userUuid).ifPresent(user->{
-                 if(user.isEnable())
+                 if(!user.isEnabled())
                  {
                      List<SimpleGrantedAuthority> authorities=user.getRoles()==null? List.of():user.getRoles().stream()
                              .map(role->new  SimpleGrantedAuthority(role.getName()))

@@ -34,7 +34,8 @@ public class User implements UserDetails {
     private String  name;
     private String password;
     private String image;
-    private boolean enable=true;
+    @Builder.Default
+    private Boolean enable=true;
     private Instant createdAt=Instant.now();
     private Instant updatedAt=Instant.now();
 //    private String gender;
@@ -44,6 +45,7 @@ public class User implements UserDetails {
 
     @ManyToMany(fetch=FetchType.EAGER)// eager kyuki agar me user ko fetch krunga to sath me roles bhi fetch honge
     @JoinTable(name="user_roles",joinColumns = @JoinColumn(name="user_id"),inverseJoinColumns = @JoinColumn(name = "role_id"))
+    @Builder.Default
     private Set<Role> roles=new HashSet<>();
 
     @PrePersist
@@ -86,8 +88,8 @@ public class User implements UserDetails {
         return true;
     }
 
-    @Override
-    public boolean isEnabled() {
-        return this.enable;
-    }
+//    @Override
+//    public Boolean isEnabled() {
+//        return this.enable;
+//    }
 }
